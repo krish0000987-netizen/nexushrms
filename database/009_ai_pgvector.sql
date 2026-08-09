@@ -145,7 +145,7 @@ BEGIN
   );
 
   -- Add payroll info if user has payroll permission
-  IF auth.has_permission('payroll', 'read') THEN
+  IF public.has_permission('payroll', 'read') THEN
     v_summary := v_summary || jsonb_build_object(
       'pending_payroll', (SELECT COUNT(*) FROM payroll_runs pr WHERE pr.organization_id = p_organization_id AND pr.status = 'draft'),
       'payroll_this_period', (SELECT COUNT(*) FROM payroll_runs pr JOIN payroll_periods pp ON pp.id = pr.payroll_period_id WHERE pr.organization_id = p_organization_id AND pp.start_date >= DATE_TRUNC('month', CURRENT_DATE) AND pp.start_date < DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'),
@@ -164,7 +164,7 @@ $$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
 -- ============================================
 CREATE OR REPLACE FUNCTION safe_ai_query(
   p_query TEXT,
-  p_organization_id UUID DEFAULT auth.user_organization_id()
+  p_organization_id UUID DEFAULT public.user_organization_id()
 )
 RETURNS SETOF RECORD AS $$
 DECLARE

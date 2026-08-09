@@ -1740,7 +1740,7 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   chunk_text TEXT NOT NULL,
   chunk_index INTEGER NOT NULL,
-  embedding vector,
+  embedding vector(1536),
   metadata JSONB DEFAULT '{}',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
