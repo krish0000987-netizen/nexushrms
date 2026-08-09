@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — NexusHRMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .page-header-left h2 { font-size: 1.25rem; font-weight: 700; }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); }
+    .breadcrumb a { color: var(--text-secondary); }
+    .breadcrumb a:hover { color: var(--primary); }
+    .breadcrumb-sep { color: var(--text-muted); }
+  </style>
+</head>
+<body data-requires-auth>
+
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar injected by JS -->
+    <!-- Header injected by JS -->
+    <!-- Main content injected by JS -->
+  </div>
+
+  <!-- Scripts (order matters) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/auth/supabase-client.js"></script>
+  <script src="/js/auth/auth-guard.js"></script>
+  <script src="/js/api/index.js"></script>
+  <script src="/js/components/ui.js"></script>
+  <script src="/js/components/sidebar.js"></script>
+  <script src="/js/components/layout.js"></script>
+  <script src="/js/dashboard/index.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance — NexusHRMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .checkin-card { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; margin-bottom: 24px; }
+    .checkin-time { font-size: 3rem; font-weight: 700; font-family: var(--font-mono); margin: 8px 0; }
+    .checkin-btn { background: white; color: var(--primary); border: none; padding: 14px 48px; border-radius: var(--radius-md); font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .checkin-btn:hover { transform: scale(1.03); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    .checkin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .attendance-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .attendance-record { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
+    .attendance-record-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .attendance-record .stat-label { font-size: 0.82rem; color: var(--text-muted); }
+    .attendance-record .stat-value { font-size: 1rem; font-weight: 600; }
+  </style>
+</head>
+<body data-requires-auth>
+  <div class="app-layout" id="appLayout"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/auth/supabase-client.js"></script>
+  <script src="/js/auth/auth-guard.js"></script>
+  <script src="/js/api/index.js"></script>
+  <script src="/js/components/ui.js"></script>
+  <script src="/js/components/sidebar.js"></script>
+  <script src="/js/components/layout.js"></script>
+  <script src="/js/pages/attendance.js"></script>
+</body>
+</html>

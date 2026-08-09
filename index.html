@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusHRMS — Login</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #4f46e5; --primary-dark: #4338ca; --primary-light: #818cf8;
+      --primary-50: #eef2ff; --primary-100: #e0e7ff;
+      --accent: #06b6d4; --accent-dark: #0891b2;
+      --success: #10b981; --success-50: #ecfdf5;
+      --warning: #f59e0b; --warning-50: #fffbeb;
+      --error: #ef4444; --error-50: #fef2f2;
+      --bg: #f8fafc; --bg-card: #ffffff; --bg-input: #f8fafc;
+      --text-primary: #1e293b; --text-secondary: #64748b; --text-muted: #94a3b8;
+      --border: #e2e8f0; --border-focus: #4f46e5;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-xl: 24px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+
+    .loading-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000; transition: opacity 0.6s ease, visibility 0.6s ease; }
+    .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loading-logo { width: 80px; height: 80px; margin-bottom: 24px; animation: pulse-glow 2s ease-in-out infinite; }
+    .loading-logo svg { width: 100%; height: 100%; }
+    .loading-title { color: white; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .loading-subtitle { color: rgba(255,255,255,0.7); font-size: 0.9rem; }
+    .loading-spinner { margin-top: 32px; width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); } 50% { transform: scale(1.05); filter: drop-shadow(0 0 40px rgba(255,255,255,0.5)); } }
+
+    .app-container { display: flex; min-height: 100vh; }
+
+    .brand-panel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 48px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 40%, #a855f7 70%, #06b6d4 100%); position: relative; overflow: hidden; }
+    .brand-panel::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%); }
+    .brand-panel::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.3; }
+    .brand-content { position: relative; z-index: 1; text-align: center; max-width: 440px; }
+    .brand-logo { width: 100px; height: 100px; margin-bottom: 32px; animation: float 6s ease-in-out infinite; }
+    .brand-logo svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2)); }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .brand-title { color: white; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; text-shadow: 0 2px 20px rgba(0,0,0,0.2); }
+    .brand-subtitle { color: rgba(255,255,255,0.85); font-size: 1.1rem; line-height: 1.7; margin-bottom: 40px; font-weight: 400; }
+    .brand-features { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .brand-feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.9); font-size: 0.95rem; padding: 10px 16px; background: rgba(255,255,255,0.1); border-radius: var(--radius-md); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15); transition: var(--transition); }
+    .brand-feature:hover { background: rgba(255,255,255,0.15); transform: translateX(4px); }
+    .brand-feature-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.2); border-radius: 50%; flex-shrink: 0; }
+    .brand-feature-icon svg { width: 14px; height: 14px; fill: white; }
+
+    .auth-panel { width: 520px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 48px; background: var(--bg-card); border-left: 1px solid var(--border); }
+    .auth-form-container { width: 100%; max-width: 380px; }
+    .auth-header { margin-bottom: 32px; }
+    .auth-header h1 { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; letter-spacing: -0.02em; }
+    .auth-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    .form-group { margin-bottom: 20px; position: relative; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .form-input-wrapper { position: relative; }
+    .form-input { width: 100%; padding: 12px 16px 12px 44px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 0.95rem; font-family: inherit; color: var(--text-primary); background: var(--bg-input); transition: var(--transition); outline: none; }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:hover { border-color: #cbd5e1; }
+    .form-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--primary-50), 0 0 0 1px var(--primary-100); background: white; }
+    .form-input.error { border-color: var(--error); box-shadow: 0 0 0 3px var(--error-50); }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; transition: var(--transition); }
+    .input-icon svg { width: 20px; height: 20px; }
+    .form-input:focus ~ .input-icon { color: var(--primary); }
+    .password-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; display: flex; align-items: center; transition: var(--transition); }
+    .password-toggle:hover { color: var(--text-secondary); }
+    .password-toggle svg { width: 20px; height: 20px; }
+    .form-error { color: var(--error); font-size: 0.8rem; margin-top: 6px; display: none; align-items: center; gap: 4px; }
+    .form-error.visible { display: flex; }
+    .form-error svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .form-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .checkbox-wrapper { display: flex; align-items: center; gap: 8px; }
+    .checkbox-wrapper input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    .checkbox-wrapper label { font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; user-select: none; }
+    .forgot-link { font-size: 0.88rem; color: var(--primary); text-decoration: none; font-weight: 500; transition: var(--transition); }
+    .forgot-link:hover { color: var(--primary-dark); text-decoration: underline; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border: none; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: var(--transition); position: relative; overflow: hidden; }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5); }
+    .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(79, 70, 229, 0.3); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+    .btn-primary.loading .btn-spinner { display: block; }
+    .btn-primary.loading .btn-text { display: none; }
+
+    .divider { display: flex; align-items: center; gap: 16px; margin: 28px 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .divider span { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .sso-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .btn-sso { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 20px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: white; color: var(--text-primary); font-size: 0.9rem; font-weight: 500; font-family: inherit; cursor: pointer; transition: var(--transition); }
+    .btn-sso:hover { border-color: #cbd5e1; background: var(--bg); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn-sso:active { transform: translateY(0); }
+    .btn-sso svg { width: 20px; height: 20px; }
+
+    .auth-toggle { text-align: center; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .auth-toggle p { font-size: 0.9rem; color: var(--text-secondary); }
+    .auth-toggle a { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; transition: var(--transition); }
+    .auth-toggle a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; animation: fadeSlideIn 0.4s ease; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .toast { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: var(--radius-md); background: white; box-shadow: var(--shadow-lg); border: 1px solid var(--border); min-width: 320px; max-width: 420px; pointer-events: auto; animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); transition: var(--transition); }
+    .toast.removing { opacity: 0; transform: translateX(100%); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(50px) scale(0.95); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    .toast-icon { width: 22px; height: 22px; flex-shrink: 0; }
+    .toast.success .toast-icon { color: var(--success); }
+    .toast.error .toast-icon { color: var(--error); }
+    .toast.warning .toast-icon { color: var(--warning); }
+    .toast.info .toast-icon { color: var(--primary); }
+    .toast-body { flex: 1; }
+    .toast-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .toast-message { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; }
+    .toast-close { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; display: flex; transition: var(--transition); border-radius: var(--radius-sm); }
+    .toast-close:hover { color: var(--text-secondary); background: var(--bg); }
+    .toast-close svg { width: 18px; height: 18px; }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--error); }
+    .toast.warning { border-left: 4px solid var(--warning); }
+    .toast.info { border-left: 4px solid var(--primary); }
+
+    .org-select { width: 100%; padding: 12px 44px 12px 44px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 0.95rem; font-family: inherit; color: var(--text-primary); background: var(--bg-input); transition: var(--transition); outline: none; appearance: none; cursor: pointer; }
+    .org-select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--primary-50), 0 0 0 1px var(--primary-100); }
+    .org-select-arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .org-select-arrow svg { width: 18px; height: 18px; }
+
+    .success-state { display: none; text-align: center; padding: 40px 0; }
+    .success-state.active { display: block; animation: fadeSlideIn 0.5s ease; }
+    .success-icon { width: 80px; height: 80px; margin: 0 auto 24px; background: var(--success-50); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+    .success-icon svg { width: 40px; height: 40px; color: var(--success); }
+    .success-state h2 { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; }
+    .success-state p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
+    .redirect-notice { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; padding: 12px 20px; background: var(--primary-50); border-radius: var(--radius-md); color: var(--primary); font-size: 0.88rem; font-weight: 500; }
+    .redirect-notice .spinner { width: 18px; height: 18px; border: 2px solid var(--primary-100); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+    .auth-footer { margin-top: 32px; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+
+    @media (max-width: 1024px) { .brand-panel { display: none; } .auth-panel { width: 100%; max-width: 440px; margin: 0 auto; } }
+    @media (max-width: 480px) { .auth-panel { padding: 24px; } .auth-header h1 { font-size: 1.5rem; } .form-actions { flex-direction: column; align-items: flex-start; gap: 12px; } .toast { min-width: 280px; max-width: calc(100vw - 40px); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-logo">
+      <svg viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="24" fill="white" fill-opacity="0.15"/><path d="M30 50L42 62L70 34" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="36" stroke="white" stroke-width="2" stroke-opacity="0.4" stroke-dasharray="8 6"/></svg>
+    </div>
+    <div class="loading-title">NexusHRMS</div>
+    <div class="loading-subtitle">All-in-One Business Platform</div>
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main App -->
+  <div class="app-container" id="appContainer" style="opacity: 0; transition: opacity 0.6s ease;">
+
+    <!-- Left Panel - Brand -->
+    <div class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-logo">
+          <svg viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="24" fill="white" fill-opacity="0.2"/><path d="M30 50L42 62L70 34" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="36" stroke="white" stroke-width="2" stroke-opacity="0.5" stroke-dasharray="8 6"/></svg>
+        </div>
+        <h1 class="brand-title">NexusHRMS</h1>
+        <p class="brand-subtitle">All-in-One Modern Business Platform. HRMS, ATS, CRM, Payroll, Field Sales, ERP — everything connected.</p>
+        <div class="brand-features">
+          <div class="brand-feature"><div class="brand-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span>Complete HRMS & Employee Management</span></div>
+          <div class="brand-feature"><div class="brand-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span>ATS — Smart Applicant Tracking</span></div>
+          <div class="brand-feature"><div class="brand-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span>Indian Payroll with Full Compliance</span></div>
+          <div class="brand-feature"><div class="brand-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span>CRM, Sales Pipeline & Field Management</span></div>
+          <div class="brand-feature"><div class="brand-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span>AI Business Analyst Built-In</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Auth -->
+    <div class="auth-panel">
+
+      <!-- LOGIN -->
+      <div class="auth-form-container" id="loginSection">
+        <div class="auth-header">
+          <h1>Welcome back</h1>
+          <p>Sign in to your NexusHRMS workspace</p>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email address</label>
+            <div class="form-input-wrapper">
+              <input type="email" id="loginEmail" class="form-input" placeholder="you@company.com" autocomplete="email" required>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+            </div>
+            <div class="form-error" id="loginEmailError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <div class="form-input-wrapper">
+              <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" autocomplete="current-password" required>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <button type="button" class="password-toggle" id="loginPasswordToggle" tabindex="-1">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+            <div class="form-error" id="loginPasswordError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-actions">
+            <div class="checkbox-wrapper"><input type="checkbox" id="rememberMe"><label for="rememberMe">Remember me</label></div>
+            <a class="forgot-link" id="showForgot">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary" id="loginBtn"><span class="btn-spinner"></span><span class="btn-text">Sign In</span></button>
+        </form>
+        <div class="divider"><span>or</span></div>
+        <div class="sso-buttons">
+          <button class="btn-sso" id="googleSignIn"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.3v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>
+        </div>
+        <div class="auth-toggle"><p>Don't have an account? <a id="showSignup">Create one</a></p></div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="auth-form-container hidden" id="signupSection">
+        <div class="auth-header">
+          <h1>Create account</h1>
+          <p>Get started with your NexusHRMS workspace</p>
+        </div>
+        <form id="signupForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signupName">Full name</label>
+            <div class="form-input-wrapper">
+              <input type="text" id="signupName" class="form-input" placeholder="John Doe" autocomplete="name" required>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            </div>
+            <div class="form-error" id="signupNameError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signupEmail">Work email</label>
+            <div class="form-input-wrapper">
+              <input type="email" id="signupEmail" class="form-input" placeholder="you@company.com" autocomplete="email" required>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+            </div>
+            <div class="form-error" id="signupEmailError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signupOrg">Organization</label>
+            <div class="form-input-wrapper">
+              <select id="signupOrg" class="org-select" required><option value="">Select organization</option></select>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+              <span class="org-select-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="form-error" id="signupOrgError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signupPassword">Password</label>
+            <div class="form-input-wrapper">
+              <input type="password" id="signupPassword" class="form-input" placeholder="Min. 8 characters with letters & numbers" autocomplete="new-password" required minlength="8">
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></span>
+              <button type="button" class="password-toggle" id="signupPasswordToggle" tabindex="-1">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+            <div class="form-error" id="signupPasswordError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <div class="form-group" style="margin-top:4px;">
+            <div class="checkbox-wrapper"><input type="checkbox" id="agreeTerms"><label for="agreeTerms">I agree to the <a href="#" style="color:var(--primary)">Terms of Service</a> and <a href="#" style="color:var(--primary)">Privacy Policy</a></label></div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="signupBtn" style="margin-top:8px;"><span class="btn-spinner"></span><span class="btn-text">Create Account</span></button>
+        </form>
+        <div class="auth-toggle"><p>Already have an account? <a id="showLogin">Sign in</a></p></div>
+      </div>
+
+      <!-- FORGOT PASSWORD -->
+      <div class="auth-form-container hidden" id="forgotSection">
+        <div class="auth-header">
+          <h1>Reset password</h1>
+          <p>Enter your email and we'll send you a reset link</p>
+        </div>
+        <form id="forgotForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="forgotEmail">Email address</label>
+            <div class="form-input-wrapper">
+              <input type="email" id="forgotEmail" class="form-input" placeholder="you@company.com" autocomplete="email" required>
+              <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+            </div>
+            <div class="form-error" id="forgotEmailError"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span></span></div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="forgotBtn"><span class="btn-spinner"></span><span class="btn-text">Send Reset Link</span></button>
+        </form>
+        <div class="auth-toggle"><p>Remember your password? <a id="backToLogin">Sign in</a></p></div>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="successState">
+        <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h2 id="successTitle">Check your email</h2>
+        <p id="successMessage">Please check your inbox for the confirmation link.</p>
+        <div class="redirect-notice"><div class="spinner"></div><span>Redirecting...</span></div>
+      </div>
+
+      <div class="auth-footer"><p>NexusHRMS v1.0 — Secure business platform</p></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="/js/config.js"></script>
+  <script>
+  const SUPABASE_URL = window.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY;
+  const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const $ = id => document.getElementById(id);
+  const loadingScreen = $('loadingScreen');
+  const appContainer = $('appContainer');
+  const toastContainer = $('toastContainer');
+  const loginSection = $('loginSection');
+  const signupSection = $('signupSection');
+  const forgotSection = $('forgotSection');
+  const successState = $('successState');
+  const loginForm = $('loginForm');
+  const signupForm = $('signupForm');
+  const forgotForm = $('forgotForm');
+  const loginBtn = $('loginBtn');
+  const signupBtn = $('signupBtn');
+  const forgotBtn = $('forgotBtn');
+
+  function showToast(title, message, type) {
+    type = type || 'info';
+    var icons = { success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>', error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>', warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>', info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' };
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = '<span class="toast-icon">' + icons[type] + '</span><div class="toast-body"><div class="toast-title">' + title + '</div><div class="toast-message">' + message + '</div></div><button class="toast-close" onclick="this.parentElement.classList.add(\'removing\');setTimeout(function(){this.parentElement.remove()},300)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+    toastContainer.appendChild(toast);
+    setTimeout(function() { toast.classList.add('removing'); setTimeout(function() { toast.remove(); }, 300); }, 5000);
+  }
+
+  function showError(errorId, message) {
+    var el = $(errorId);
+    if (el) { el.querySelector('span').textContent = message; el.classList.add('visible'); }
+    var group = el && el.closest('.form-group');
+    if (group) { var inp = group.querySelector('.form-input'); if (inp) inp.classList.add('error'); }
+  }
+  function clearError(errorId) {
+    var el = $(errorId);
+    if (el) el.classList.remove('visible');
+    var group = el && el.closest('.form-group');
+    if (group) { var inp = group.querySelector('.form-input'); if (inp) inp.classList.remove('error'); }
+  }
+  function clearAllErrors(prefix) {
+    ['Error','EmailError','PasswordError','OrgError'].forEach(function(s) { clearError(prefix + s); });
+  }
+  function validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+  function setButtonLoading(btn, loading) {
+    if (loading) { btn.classList.add('loading'); btn.disabled = true; }
+    else { btn.classList.remove('loading'); btn.disabled = false; }
+  }
+
+  document.querySelectorAll('.password-toggle').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var input = btn.parentElement.querySelector('input');
+      var eyeOpen = btn.querySelector('.eye-open');
+      var eyeClosed = btn.querySelector('.eye-closed');
+      if (input.type === 'password') { input.type = 'text'; eyeOpen.classList.add('hidden'); eyeClosed.classList.remove('hidden'); }
+      else { input.type = 'password'; eyeOpen.classList.remove('hidden'); eyeClosed.classList.add('hidden'); }
+    });
+  });
+
+  function showForm(sectionToShow) {
+    [loginSection, signupSection, forgotSection, successState].forEach(function(s) { s.classList.add('hidden'); });
+    sectionToShow.classList.remove('hidden');
+    var firstInput = sectionToShow.querySelector('input');
+    if (firstInput) firstInput.focus();
+  }
+
+  $('showSignup').addEventListener('click', function() { showForm(signupSection); loadOrganizations(); });
+  $('showLogin').addEventListener('click', function() { showForm(loginSection); });
+  $('showForgot').addEventListener('click', function() { showForm(forgotSection); });
+  $('backToLogin').addEventListener('click', function() { showForm(loginSection); });
+
+  async function loadOrganizations() {
+    var select = $('signupOrg');
+    try {
+      var result = await sbClient.from('organizations').select('id, name, slug').eq('is_active', true).order('name');
+      if (result.error) throw result.error;
+      select.innerHTML = '<option value="">Select organization</option>';
+      if (result.data && result.data.length > 0) {
+        result.data.forEach(function(org) {
+          var o = document.createElement('option');
+          o.value = org.id;
+          o.textContent = org.name;
+          select.appendChild(o);
+        });
+        var o2 = document.createElement('option');
+        o2.value = '__new__';
+        o2.textContent = '+ Create new organization';
+        select.appendChild(o2);
+      }
+    } catch (e) { console.error('Error loading organizations:', e); }
+  }
+
+  loginForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAllErrors('login');
+    var email = $('loginEmail').value.trim();
+    var password = $('loginPassword').value;
+    var hasError = false;
+    if (!email) { showError('loginEmailError', 'Email is required'); hasError = true; }
+    else if (!validateEmail(email)) { showError('loginEmailError', 'Please enter a valid email address'); hasError = true; }
+    if (!password) { showError('loginPasswordError', 'Password is required'); hasError = true; }
+    if (hasError) return;
+    setButtonLoading(loginBtn, true);
+    try {
+      var result = await sbClient.auth.signInWithPassword({ email: email, password: password });
+      if (result.error) {
+        if (result.error.message.includes('Invalid login credentials')) { showError('loginPasswordError', 'Invalid email or password'); }
+        else if (result.error.message.includes('Email not confirmed')) { showToast('Email Not Verified', 'Please verify your email before logging in.', 'warning'); }
+        else { showToast('Login Failed', result.error.message, 'error'); }
+        return;
+      }
+      if (result.data && result.data.session) {
+        showToast('Welcome back!', 'Redirecting to dashboard...', 'success');
+        setTimeout(function() { window.location.href = '/pages/dashboard/index.html'; }, 1000);
+      }
+    } catch (err) { showToast('Error', 'An unexpected error occurred.', 'error'); }
+    finally { setButtonLoading(loginBtn, false); }
+  });
+
+  signupForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAllErrors('signup');
+    var name = $('signupName').value.trim();
+    var email = $('signupEmail').value.trim();
+    var orgId = $('signupOrg').value;
+    var password = $('signupPassword').value;
+    var agreeTerms = $('agreeTerms').checked;
+    var hasError = false;
+    if (!name) { showError('signupNameError', 'Full name is required'); hasError = true; }
+    if (!email) { showError('signupEmailError', 'Email is required'); hasError = true; }
+    else if (!validateEmail(email)) { showError('signupEmailError', 'Please enter a valid email address'); hasError = true; }
+    if (!orgId) { showError('signupOrgError', 'Please select an organization'); hasError = true; }
+    if (!password) { showError('signupPasswordError', 'Password is required'); hasError = true; }
+    else if (password.length < 8) { showError('signupPasswordError', 'Password must be at least 8 characters'); hasError = true; }
+    else if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) { showError('signupPasswordError', 'Password must contain letters and numbers'); hasError = true; }
+    if (!agreeTerms) { showToast('Terms Required', 'Please agree to the Terms of Service and Privacy Policy', 'warning'); hasError = true; }
+    if (hasError) return;
+    setButtonLoading(signupBtn, true);
+    try {
+      var firstName = name.split(' ')[0];
+      var lastName = name.split(' ').slice(1).join(' ');
+      var result2 = await sbClient.auth.signUp({
+        email: email, password: password,
+        options: {
+          data: { first_name: firstName, last_name: lastName, organization_id: orgId === '__new__' ? null : orgId },
+          emailRedirectTo: window.location.origin + '/pages/dashboard/index.html'
+        }
+      });
+      if (result2.error) {
+        if (result2.error.message.includes('already registered')) { showError('signupEmailError', 'This email is already registered'); }
+        else { showToast('Signup Failed', result2.error.message, 'error'); }
+        return;
+      }
+      if (result2.data && result2.data.user) {
+        showForm(successState);
+        $('successTitle').textContent = 'Check your email';
+        $('successMessage').textContent = "We've sent a confirmation link to " + email + ". Please check your inbox and click the link to verify your account.";
+      }
+    } catch (err) { showToast('Error', 'An unexpected error occurred.', 'error'); }
+    finally { setButtonLoading(signupBtn, false); }
+  });
+
+  forgotForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAllErrors('forgot');
+    var email = $('forgotEmail').value.trim();
+    if (!email) { showError('forgotEmailError', 'Email is required'); return; }
+    if (!validateEmail(email)) { showError('forgotEmailError', 'Please enter a valid email address'); return; }
+    setButtonLoading(forgotBtn, true);
+    try {
+      var result3 = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password.html' });
+      if (result3.error) { showToast('Error', result3.error.message, 'error'); return; }
+      showForm(successState);
+      $('successTitle').textContent = 'Check your email';
+      $('successMessage').textContent = "We've sent a password reset link to " + email + ". Please check your inbox.";
+    } catch (err) { showToast('Error', 'An unexpected error occurred.', 'error'); }
+    finally { setButtonLoading(forgotBtn, false); }
+  });
+
+  $('googleSignIn').addEventListener('click', async function() {
+    try {        var result4 = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/pages/dashboard/index.html' } });
+      if (result4.error) showToast('Google Sign-In', result4.error.message, 'error');
+    } catch (err) { showToast('Error', 'Could not initiate Google sign-in', 'error'); }
+  });
+
+  function revealLogin() {
+    loadingScreen.classList.add('hidden');
+    appContainer.style.opacity = '1';
+    showForm(loginSection);
+  }
+
+  async function checkSession() {
+    // Never let the splash hang the app: if Supabase is unreachable or slow,
+    // reveal the login form after a short timeout regardless.
+    var settled = false;
+    var timer = setTimeout(function() {
+      if (!settled) { settled = true; revealLogin(); }
+    }, 4000);
+    try {
+      var sessionResult = await sbClient.auth.getSession();
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (sessionResult.data && sessionResult.data.session) {
+        showToast('Welcome back!', 'Redirecting to dashboard...', 'success');
+        setTimeout(function() { window.location.href = '/pages/dashboard/index.html'; }, 1000);
+      } else {
+        revealLogin();
+      }
+    } catch (err) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      revealLogin();
+    }
+  }
+
+  sbClient.auth.onAuthStateChange(function(event, session) {
+    console.log('Auth event:', event);
+    if (event === 'SIGNED_IN') showToast('Welcome!', 'You are now signed in.', 'success');
+    if (event === 'SIGNED_OUT') showToast('Signed Out', 'You have been signed out.', 'info');
+  });
+
+  document.addEventListener('DOMContentLoaded', function() { setTimeout(checkSession, 1500); });
+  </script>
+</body>
+</html>

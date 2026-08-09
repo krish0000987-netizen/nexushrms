@@ -1,0 +1,20 @@
+# Internal tooling — never push
+.freebuff/
+
+# Secrets / env files
+.env
+.env.*
+*.pem
+
+# Dependencies
+node_modules/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Logs
+*.log
