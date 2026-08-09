@@ -19,6 +19,9 @@ BEGIN
   CREATE TEMP TABLE demo_users (email TEXT, role_slug TEXT) ON COMMIT DROP;
   INSERT INTO demo_users (email, role_slug) VALUES
     ('owner@demo.com',     'owner'),
+    -- Owner is also an admin so the Owner dashboard sees the whole org
+    -- (the org-wide RLS policies check admin/hr/manager, never owner)
+    ('owner@demo.com',     'admin'),
     ('admin@demo.com',     'admin'),
     ('hr@demo.com',        'hr'),
     ('manager@demo.com',   'manager'),

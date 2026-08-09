@@ -24,7 +24,11 @@
       count = false
     } = options;
 
-    let q = client.from(table).select(count ? { count: 'exact', ...select } : select);
+    // NOTE: select() takes (columns, { count }) — spreading the select string into
+    // an object breaks supabase-js, which does (columns ?? '*').split('')
+    let q = count
+      ? client.from(table).select(select, { count: 'exact' })
+      : client.from(table).select(select);
 
     // Apply filters
     Object.entries(filters).forEach(([key, value]) => {
