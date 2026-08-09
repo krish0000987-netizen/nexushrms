@@ -10,8 +10,8 @@
 //   Supabase Dashboard → Settings → API
 // ============================================================
 
-window.SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-window.SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+window.SUPABASE_URL = 'https://wnojyuzgnbtilvmcxyry.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indub2p5dXpnbmJ0aWx2bWN4eXJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjY2OTYsImV4cCI6MjEwMTg0MjY5Nn0.UdFWE40zZ_zP0GqT46lDadF_-4ezjKQLiRlyOIlIXHM';
 
 // Optional AI provider config — used only by server-side code.
 // Never expose AI_API_KEY in frontend JavaScript.

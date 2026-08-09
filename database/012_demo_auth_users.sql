@@ -7,6 +7,11 @@
 -- profiles, employee records, and roles.
 --
 -- Idempotent: safe to run again (existing users skipped).
+--
+-- IMPORTANT: GoTrue scans confirmation_token, email_change,
+-- email_change_token_new and recovery_token as plain strings —
+-- NULL values make login fail with "Database error querying
+-- schema" (500). They must be set to '' (or a real token).
 -- ====================================================
 
 DO $$
@@ -31,10 +36,12 @@ BEGIN
 
     INSERT INTO auth.users
       (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+       confirmation_token, email_change, email_change_token_new, recovery_token,
        raw_app_meta_data, raw_user_meta_data, created_at, updated_at, is_sso_user, is_anonymous)
     VALUES
       ('00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated', v_email,
        crypt(v_password, gen_salt('bf')), now(),
+       '', '', '', '',
        '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(), false, false);
 
     -- NOTE: auth.identities.email is a generated column on current Supabase,
