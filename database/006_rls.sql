@@ -14,11 +14,30 @@
 
 -- ============================================
 -- Helper function to get user's organization
+-- NOTE: SECURITY DEFINER so the inner profiles lookup bypasses RLS.
+-- Without it, the profiles policy "Admins view org profiles" calls
+-- this function again -> infinite recursion (stack depth limit).
 -- ============================================
 CREATE OR REPLACE FUNCTION public.user_organization_id()
-RETURNS UUID AS $$
+RETURNS UUID
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
   SELECT organization_id FROM profiles WHERE id = auth.uid() LIMIT 1;
-$$ LANGUAGE sql STABLE;
+$$;
+
+-- ============================================
+-- Helper: current user's employee record id
+-- SECURITY DEFINER so policies can reference it without
+-- re-entering RLS on the employees table.
+-- ============================================
+CREATE OR REPLACE FUNCTION public.current_employee_id()
+RETURNS UUID
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT id FROM employees WHERE user_id = auth.uid() AND is_deleted = false LIMIT 1;
+$$;
 
 -- ============================================
 -- Helper function to check if user has a role in org
@@ -187,9 +206,10 @@ CREATE POLICY "Admins manage profiles" ON profiles FOR ALL USING (public.has_rol
 CREATE POLICY "Users view own employee record" ON employees FOR SELECT USING (user_id = auth.uid() AND is_deleted = false);
 CREATE POLICY "Users update own employee record" ON employees FOR UPDATE USING (user_id = auth.uid());
 CREATE POLICY "HR/Admin view org employees" ON employees FOR SELECT USING (organization_id = public.user_organization_id() AND is_deleted = false AND (public.has_role('admin') OR public.has_role('hr') OR public.has_role('hr_manager')));
+DROP POLICY IF EXISTS "Managers view team employees" ON employees;
 CREATE POLICY "Managers view team employees" ON employees FOR SELECT USING (
   organization_id = public.user_organization_id() AND is_deleted = false AND
-  (manager_id IN (SELECT id FROM employees WHERE user_id = auth.uid()) OR public.has_role('admin') OR public.has_role('hr') OR public.has_role('hr_manager'))
+  (manager_id = public.current_employee_id() OR public.has_role('admin') OR public.has_role('hr') OR public.has_role('hr_manager'))
 );
 CREATE POLICY "HR/Admin manage employees" ON employees FOR ALL USING (public.has_role('admin') AND organization_id = public.user_organization_id());
 CREATE POLICY "HR manage employees" ON employees FOR INSERT WITH CHECK (public.has_role('hr') AND organization_id = public.user_organization_id());
